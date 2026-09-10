@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "title": "Закат на море",
+    "description": "Вид на закат с побережья.",
+    "preview_image": "images/gallery/1-img.jpg",
+    "full_image": "images/gallery/1-full.jpg"
+  },
+  {
+    "id": 2,
+    "title": "Горы",
+    "description": "Панорама горного хребта.",
+    "preview_image": "images/gallery/2-img.jpg",
+    "full_image": "images/gallery/2-full.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Лес осенью",
+    "description": "Осенний пейзаж в лесу.",
+    "preview_image": "images/gallery/3-img.jpg",
+    "full_image": "images/gallery/3-full.jpg"
+  }
+]
