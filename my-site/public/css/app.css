@@ -86,7 +86,32 @@ footer {
     gap: 20px;
     margin-top: 20px;
 }
+@extends('layouts.app')
 
+@section('title', 'Войти')
+
+@section('content')
+<h1>Войти</h1>
+<form method="POST" action="{{ route('registration') }}">
+  @csrf
+  <label for="nameInput">
+    <span>Name:</span>
+    <input name="name" id="nameInput" type="text" required>
+  </label>
+
+  <label for="emailInput">
+    <span>Email:</span>
+    <input name="email" id="emailInput" type="email" required>
+  </label>
+
+  <label for="passwordInput">
+    <span>Password:</span>
+    <input name="password" id="passwordInput" type="password" required>
+  </label>
+
+  <button type="submit">Войти</button>
+</form>
+@endsection
 .gallery-card {
     border: 1px solid #eee;
     border-radius: 6px;
@@ -111,4 +136,58 @@ footer {
     border-radius: 6px;
     margin: 15px 0;
     display: block;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    row-gap: 18px;
+    max-width: 400px;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    row-gap: 6px;
+    min-width: 200px;
+}
+
+label span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+input {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    max-width: 100%;
+    font-size: 15px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+input:user-invalid {
+    border-color: #e74c3c;
+}
+
+button {
+    padding: 10px 16px;
+    border: 1px solid #3498db;
+    border-radius: 5px;
+    background-color: #3498db;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.2s;
 }
