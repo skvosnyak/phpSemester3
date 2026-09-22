@@ -198,6 +198,7 @@ button {
     padding: 20px 30px;
 }
 
+/* ===== Новости: список ===== */
 .news-header {
     display: flex;
     justify-content: space-between;
@@ -347,6 +348,7 @@ button {
     color: #fff;
 }
 
+/* ===== Уведомления ===== */
 .alert-success {
     background-color: #e9f9ee;
     color: #1e7e34;
@@ -372,6 +374,7 @@ button {
     padding: 2px 0;
 }
 
+/* ===== Страница отдельной новости ===== */
 .article-back {
     display: inline-block;
     margin-bottom: 15px;
@@ -430,7 +433,6 @@ button {
     margin-top: 5px;
 }
 
-.my-pagination,
 nav[role="navigation"] {
     display: flex;
     justify-content: center;
@@ -440,40 +442,79 @@ nav[role="navigation"] {
     flex-wrap: wrap;
 }
 
-.page-btn,
-nav[role="navigation"] span,
-nav[role="navigation"] a {
-    display: inline-flex;
+nav[role="navigation"] > div.sm\:hidden {
+    display: none !important;
+}
+
+nav[role="navigation"] > div.hidden.sm\:flex-1 {
+    display: flex !important;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 8px;
-    border-radius: 6px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+nav[role="navigation"] > div.hidden.sm\:flex-1 > div:first-child {
+    display: none !important;
+}
+
+nav[role="navigation"] > div.hidden.sm\:flex-1 > div:last-child > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+}
+
+nav[role="navigation"] a,
+nav[role="navigation"] span[aria-current="page"] > span,
+nav[role="navigation"] span[aria-disabled="true"] > span {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 0;
+    border: 1px solid #ddd;
     text-decoration: none;
     font-size: 13px;
     color: #2c3e50;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    background: #fff;
+    transition: background-color .2s, color .2s, border-color .2s;
 }
 
-.page-btn:hover,
+nav[role="navigation"] > div.hidden.sm\:flex-1 > div:last-child > span > *:first-child a,
+nav[role="navigation"] > div.hidden.sm\:flex-1 > div:last-child > span > *:first-child span > span,
+nav[role="navigation"] > div.hidden.sm\:flex-1 > div:last-child > span > *:first-child > span {
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+nav[role="navigation"] > div.hidden.sm\:flex-1 > div:last-child > span > a:last-child,
+nav[role="navigation"] > div.hidden.sm\:flex-1 > div:last-child > span > *:last-child a {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
 nav[role="navigation"] a:hover {
     background-color: #3498db;
     color: #fff;
     border-color: #3498db;
 }
 
-.page-btn.active,
-nav[role="navigation"] span[aria-current="page"] span {
+nav[role="navigation"] span[aria-current="page"] > span {
     background-color: #2c3e50;
     color: #fff;
     border-color: #2c3e50;
 }
 
-.page-btn.disabled,
-.page-btn.dots,
-nav[role="navigation"] span[aria-disabled="true"] {
+nav[role="navigation"] span[aria-disabled="true"] > span {
     color: #bbb;
     border-color: #eee;
     pointer-events: none;
+    cursor: not-allowed;
+}
+
+nav[role="navigation"] svg {
+    width: 16px;
+    height: 16px;
 }

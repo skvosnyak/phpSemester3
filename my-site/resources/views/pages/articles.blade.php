@@ -14,8 +14,5 @@
     @empty
         <p>Пока новостей нет.</p>
     @endforelse
-    <div class="articlesButtons">
-        <a href="{{ route('articles.create') }}">Создать статью</a>
-    </div>
 
 @endsection
