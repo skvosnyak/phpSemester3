@@ -14,4 +14,4 @@ Route::get('/gallery/{id}', [MainController::class, 'gallery'])->name('gallery')
 Route::get('/signin', [AuthController::class, 'create'])->name('signin');
 Route::post('/signin', [AuthController::class, 'registration'])->name('registration');
 
-Route::get('/articles', [ArticleController::class, 'index'])->name('articles');
+Route::resource('articles', ArticleController::class);

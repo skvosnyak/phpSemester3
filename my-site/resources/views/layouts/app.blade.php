@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="ru">
 
 <head>
@@ -15,7 +14,7 @@
       <a href="{{ route('about') }}">О нас</a>
       <a href="{{ route('contacts') }}">Контакты</a>
       <a href="{{ route('signin') }}">Регистрация</a>
-      <a href="{{ route('articles') }}">Новости</a>
+      <a href="{{ route('articles.index') }}">Новости</a>
     </nav>
   </header>
 
@@ -30,3 +29,4 @@
 </body>
 
 </html>
+

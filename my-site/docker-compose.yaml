@@ -1,14 +1,46 @@
 services:
+    nginx:
+        image: nginx:stable-alpine
+        container_name: nginx
+        restart: unless-stopped
+        ports:
+            - "8080:80"
+        volumes:
+            - ./:/var/www
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+        networks:
+            - laravel-project
+        depends_on:
+            - app
+    app:
+        build:
+          context: .
+          dockerfile: ./docker/php/Dockerfile
+        container_name: app
+        restart: unless-stopped
+        working_dir: /var/www
+        volumes:
+            - ./:/var/www
+        networks:
+            - laravel-project
+        depends_on:
+            - postgres
+
     postgres:
         image: postgres:16-alpine
+        container_name: postgres
         restart: unless-stopped
         environment:
          POSTGRES_DB: my_site
          POSTGRES_USER: laravel
          POSTGRES_PASSWORD: secret
-        ports:
-            - "5432:5432"
         volumes:
             - pgdata:/var/lib/postgresql/data
+        networks:
+            - laravel-project
 volumes:
   pgdata:
+
+networks:
+    laravel-project:
+        driver: bridge
