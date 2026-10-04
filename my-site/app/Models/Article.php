@@ -12,7 +12,6 @@ class Article extends Model
     protected $fillable = [
         'title',
         'description',
-        'preview_image',
     ];
 }
 

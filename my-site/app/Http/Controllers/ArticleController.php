@@ -24,8 +24,6 @@ class ArticleController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'preview_image' => 'nullable|string|max:255',
-            'full_image' => 'nullable|string|max:255',
         ]);
 
         Article::create($validated);
