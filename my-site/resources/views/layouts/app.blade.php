@@ -14,9 +14,12 @@
         <a href="{{ route('about') }}">О нас</a>
         <a href="{{ route('contacts') }}">Контакты</a>
         <a href="{{ route('articles.index') }}">Новости</a>
+        @can('create', App\Models\Article::class)
+            <a href="{{ route('articles.create') }}">Создать новость</a>
+        @endcan
 
         @auth
-            <span>Привет, {{ Auth::user()->name }}!</span>
+            <span>Привет, {{ Auth::user()->name }}{{ Auth::user()->role ? ' (' . Auth::user()->role->title . ')' : '' }}!</span>
             <form action="{{ route('logout') }}" method="POST" style="display:inline;">
                 @csrf
                 <button type="submit">Выйти</button>

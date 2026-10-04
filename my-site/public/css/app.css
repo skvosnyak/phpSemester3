@@ -518,3 +518,17 @@ nav[role="navigation"] svg {
     width: 16px;
     height: 16px;
 }
+
+.comments {
+    margin-top: 40px;
+    max-width: 700px;
+}
+
+.comment {
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.comment p {
+    margin: 6px 0;
+}

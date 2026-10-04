@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MainController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware('auth:sanctum')->group(function () {
     Route::resource('articles', \App\Http\Controllers\ArticleController::class)
         ->except(['index', 'show']);
+
+    Route::post('/articles/{article}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
 });
