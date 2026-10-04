@@ -1,7 +1,9 @@
+<!DOCTYPE html>
 <html lang="ru">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>@yield('title', 'Мой сайт')</title>
   <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
@@ -9,26 +11,37 @@
 <body>
 
 <header>
-    <nav>
-        <a href="{{ route('home') }}">Главная</a>
-        <a href="{{ route('about') }}">О нас</a>
-        <a href="{{ route('contacts') }}">Контакты</a>
-        <a href="{{ route('articles.index') }}">Новости</a>
-        @can('create', App\Models\Article::class)
-            <a href="{{ route('articles.create') }}">Создать новость</a>
-        @endcan
+    <div class="container header-inner">
+        <a href="{{ route('home') }}" class="brand">Мой сайт</a>
 
-        @auth
-            <span>Привет, {{ Auth::user()->name }}{{ Auth::user()->role ? ' (' . Auth::user()->role->title . ')' : '' }}!</span>
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                @csrf
-                <button type="submit">Выйти</button>
-            </form>
-        @else
-            <a href="{{ route('login') }}">Войти</a>
-            <a href="{{ route('register') }}">Регистрация</a>
-        @endauth
-    </nav>
+        <nav class="main-nav">
+            <a href="{{ route('home') }}" @class(['active' => request()->routeIs('home', 'gallery')])>Главная</a>
+            <a href="{{ route('about') }}" @class(['active' => request()->routeIs('about')])>О нас</a>
+            <a href="{{ route('contacts') }}" @class(['active' => request()->routeIs('contacts')])>Контакты</a>
+            <a href="{{ route('articles.index') }}" @class(['active' => request()->routeIs('articles.index', 'articles.show')])>Новости</a>
+            @can('create', App\Models\Article::class)
+                <a href="{{ route('articles.create') }}" @class(['nav-accent', 'active' => request()->routeIs('articles.create')])>Создать новость</a>
+            @endcan
+        </nav>
+
+        <div class="user-area">
+            @auth
+                <span>
+                    {{ Auth::user()->name }}
+                    @if (Auth::user()->role)
+                        <span class="user-role">{{ Auth::user()->role->title }}</span>
+                    @endif
+                </span>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit">Выйти</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Войти</a>
+                <a href="{{ route('register') }}">Регистрация</a>
+            @endauth
+        </div>
+    </div>
 </header>
 
   <main>
@@ -42,4 +55,3 @@
 </body>
 
 </html>
-
