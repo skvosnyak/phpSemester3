@@ -24,15 +24,20 @@
                 </div>
                 <p>{{ $comment->text }}</p>
 
-                @can('delete', $comment)
+                @canany(['update-comment', 'delete-comment'], $comment)
                     <div class="news-card-actions">
-                        <form action="{{ route('comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('Удалить комментарий?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="delete-btn">Удалить</button>
-                        </form>
+                        @can('update-comment', $comment)
+                            <a href="{{ route('comments.edit', $comment) }}" class="edit-link">Изменить</a>
+                        @endcan
+                        @can('delete-comment', $comment)
+                            <form action="{{ route('comments.destroy', $comment) }}" method="POST" onsubmit="return confirm('Удалить комментарий?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="delete-btn">Удалить</button>
+                            </form>
+                        @endcan
                     </div>
-                @endcan
+                @endcanany
             </div>
         @empty
             <p>Комментариев пока нет.</p>

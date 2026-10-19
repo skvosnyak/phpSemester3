@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewArticleMail;
 use App\Models\Article;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -33,7 +37,13 @@ class ArticleController extends Controller
             'description' => 'required|string',
         ]);
 
-        Article::create($validated);
+        $article = Article::create($validated);
+
+        $moderators = User::whereHas('role', fn ($query) => $query->where('name', Role::MODERATOR))->get();
+
+        if ($moderators->isNotEmpty()) {
+            Mail::to($moderators)->send(new NewArticleMail($article));
+        }
 
         return redirect()
             ->route('articles.index');

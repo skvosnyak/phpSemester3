@@ -26,9 +26,31 @@ class CommentController extends Controller
             ->with('success', 'Комментарий добавлен.');
     }
 
+    public function edit(Comment $comment)
+    {
+        Gate::authorize('update-comment', $comment);
+
+        return view('pages.comments.edit', compact('comment'));
+    }
+
+    public function update(Request $request, Comment $comment)
+    {
+        Gate::authorize('update-comment', $comment);
+
+        $validated = $request->validate([
+            'text' => 'required|string|max:1000',
+        ]);
+
+        $comment->update($validated);
+
+        return redirect()
+            ->route('articles.show', $comment->article_id)
+            ->with('success', 'Комментарий изменён.');
+    }
+
     public function destroy(Comment $comment)
     {
-        Gate::authorize('delete', $comment);
+        Gate::authorize('delete-comment', $comment);
 
         $comment->delete();
 

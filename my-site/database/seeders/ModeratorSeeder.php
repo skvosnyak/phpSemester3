@@ -11,7 +11,7 @@ class ModeratorSeeder extends Seeder
     public function run(): void
     {
         $moderator = User::updateOrCreate(
-            ['email' => 'moderator@example.com'],
+            ['email' => config('mail.moderator_address')],
             ['name' => 'Модератор', 'password' => 'moderator'],
         );
 

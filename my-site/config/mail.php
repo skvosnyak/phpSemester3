@@ -115,4 +115,6 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    'moderator_address' => env('MAIL_MODERATOR_ADDRESS') ?: 'moderator@example.com',
+
 ];
