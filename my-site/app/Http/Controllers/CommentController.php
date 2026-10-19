@@ -23,7 +23,39 @@ class CommentController extends Controller
 
         return redirect()
             ->route('articles.show', $article)
-            ->with('success', 'Комментарий добавлен.');
+            ->with('success', 'Комментарий отправлен и ожидает модерации.');
+    }
+
+    public function moderation()
+    {
+        Gate::authorize('moderate-comments');
+
+        $comments = Comment::where('is_approved', false)->with(['user', 'article'])->latest()->get();
+
+        return view('pages.comments.moderation', compact('comments'));
+    }
+
+    public function approve(Comment $comment)
+    {
+        Gate::authorize('moderate-comments');
+
+        $comment->is_approved = true;
+        $comment->save();
+
+        return redirect()
+            ->route('comments.moderation')
+            ->with('success', 'Комментарий принят.');
+    }
+
+    public function reject(Comment $comment)
+    {
+        Gate::authorize('moderate-comments');
+
+        $comment->delete();
+
+        return redirect()
+            ->route('comments.moderation')
+            ->with('success', 'Комментарий отклонён.');
     }
 
     public function edit(Comment $comment)

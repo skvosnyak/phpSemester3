@@ -53,7 +53,7 @@ class ArticleController extends Controller
     {
         Gate::authorize('view', $article);
 
-        $article->load('comments.user');
+        $article->load(['comments' => fn ($query) => $query->where('is_approved', true)->with('user')]);
 
         return view('pages.articles.show', compact('article'));
     }

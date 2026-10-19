@@ -23,6 +23,7 @@ class CommentFactory extends Factory
             'article_id' => Article::factory(),
             'user_id' => User::factory(),
             'text' => $this->faker->paragraph(2),
+            'is_approved' => $this->faker->boolean(70),
         ];
     }
 }

@@ -40,5 +40,7 @@ class AuthServiceProvider extends ServiceProvider
                 ? Response::allow()
                 : Response::deny('Удалить комментарий может только его автор.');
         });
+
+        Gate::define('moderate-comments', fn (User $user) => Response::deny('Модерировать комментарии может только модератор.'));
     }
 }
