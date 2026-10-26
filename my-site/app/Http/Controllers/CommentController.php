@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 
 class CommentController extends Controller
@@ -42,6 +43,9 @@ class CommentController extends Controller
         $comment->is_approved = true;
         $comment->save();
 
+        // Одобренные комментарии закешированы вместе со страницей статьи
+        Cache::forget(ArticleController::showCacheKey($comment->article_id));
+
         return redirect()
             ->route('comments.moderation')
             ->with('success', 'Комментарий принят.');
@@ -75,6 +79,8 @@ class CommentController extends Controller
 
         $comment->update($validated);
 
+        Cache::forget(ArticleController::showCacheKey($comment->article_id));
+
         return redirect()
             ->route('articles.show', $comment->article_id)
             ->with('success', 'Комментарий изменён.');
@@ -85,6 +91,8 @@ class CommentController extends Controller
         Gate::authorize('delete-comment', $comment);
 
         $comment->delete();
+
+        Cache::forget(ArticleController::showCacheKey($comment->article_id));
 
         return redirect()
             ->route('articles.show', $comment->article_id)
