@@ -32,6 +32,25 @@
 
         <div class="user-area">
             @auth
+                @php($unread = Auth::user()->unreadNotifications)
+                <details class="notifications">
+                    <summary>
+                        Уведомления
+                        @if ($unread->isNotEmpty())
+                            <span class="notifications-count">{{ $unread->count() }}</span>
+                        @endif
+                    </summary>
+                    <div class="notifications-menu">
+                        @forelse ($unread as $notification)
+                            <a href="{{ route('notifications.read', $notification->id) }}" class="notifications-item">
+                                <span class="notifications-title">{{ $notification->data['article_title'] ?? 'Новая статья' }}</span>
+                                <span class="notifications-time">Новая статья · {{ $notification->created_at->format('d.m.Y H:i') }}</span>
+                            </a>
+                        @empty
+                            <p class="notifications-empty">Нет новых уведомлений</p>
+                        @endforelse
+                    </div>
+                </details>
                 <span>
                     {{ Auth::user()->name }}
                     @if (Auth::user()->role)

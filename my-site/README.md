@@ -26,6 +26,7 @@
 - **Модерация комментариев** — новый комментарий сохраняется с `is_approved = false`, пользователь видит сообщение «Комментарий отправлен и ожидает модерации», а на странице новости выводятся только одобренные комментарии. Модератору в навигации доступна страница «Модерация» со списком непроверенных комментариев и кнопками «Принять» / «Отклонить» (отклонённый комментарий удаляется).
 - **Уведомления на почту** — при создании новости всем модераторам отправляется письмо (`NewArticleMail`) с заголовком, описанием и ссылкой на новость.
 - **Пуш-уведомления** — при создании новости всем посетителям, которые сейчас на сайте, показывается всплывающее окно со ссылкой на неё (событие `NewArticleEvent` → публичный канал `articles` в Pusher → Vue-компонент `App.vue` со слушателем Laravel Echo).
+- **Уведомления в БД** — при создании новости всем читателям (кроме автора) сохраняется уведомление `NewArticleNotification` (канал `database`, таблица `notifications`). В шапке — выпадающий список «Уведомления» со счётчиком непрочитанных; клик по названию статьи открывает её и отмечает уведомление прочитанным.
 - **Роли и права доступа** — роли `moderator` и `reader`, разграничение прав через политику `ArticlePolicy` и шлюзы. Управление новостями и модерация комментариев доступны только модератору; отказ показывает страницу `403` с понятным текстом.
 - **Регистрация и вход** — валидация форм, хеширование пароля, выдача Sanctum-токена при входе.
 - **Выход** — удаление токенов, аннулирование сессии, обновление CSRF-токена.
@@ -39,9 +40,12 @@
 │   │   ├── MainController.php       # главная, галерея, о нас, контакты
 │   │   ├── ArticleController.php    # CRUD новостей (с проверкой прав)
 │   │   ├── CommentController.php    # комментарии: добавление, редактирование, удаление, модерация
+│   │   ├── NotificationController.php # переход по уведомлению с отметкой «прочитано»
 │   │   └── AuthController.php       # регистрация, вход, выход
 │   ├── Mail/
 │   │   └── NewArticleMail.php       # письмо модераторам о новой статье
+│   ├── Notifications/
+│   │   └── NewArticleNotification.php # уведомление читателям о новой статье (database)
 │   ├── Models/                      # Article, Comment, Role, User
 │   ├── Policies/                    # ArticlePolicy
 │   └── Providers/
@@ -50,7 +54,7 @@
 │   └── app.php                      # роутинг, обработка AccessDeniedHttpException → 403
 ├── database/
 │   ├── factories/                   # ArticleFactory, CommentFactory, UserFactory
-│   ├── migrations/                  # users, articles, sanctum, roles, comments, is_approved
+│   ├── migrations/                  # users, articles, sanctum, roles, comments, is_approved, notifications
 │   └── seeders/
 │       ├── DatabaseSeeder.php       # роли, модератор, читатели, 10 новостей с комментариями
 │       ├── RoleSeeder.php           # роли moderator и reader
@@ -257,6 +261,7 @@ make migration-fresh && make migration-seed
 | GET | `/comments/moderation` | `comments.moderation` | только модератор |
 | PATCH | `/comments/{comment}/approve` | `comments.approve` | только модератор |
 | DELETE | `/comments/{comment}/reject` | `comments.reject` | только модератор |
+| GET | `/notifications/{id}/read` | `notifications.read` | авторизованные (только свои уведомления) |
 
 Маршруты управления обёрнуты в `middleware('auth:sanctum')`, а права внутри проверяются политиками и шлюзами: авторизованный, но не являющийся модератором пользователь получит страницу `403`.
 

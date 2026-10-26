@@ -5,8 +5,12 @@ namespace App\Http\Controllers;
 use App\Events\NewArticleEvent;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
+use App\Models\Role;
+use App\Models\User;
+use App\Notifications\NewArticleNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
@@ -39,6 +43,12 @@ class ArticleController extends Controller
 
         VeryLongJob::dispatch($article);
         NewArticleEvent::dispatch($article);
+
+        // Уведомление в БД всем читателям, кроме текущего пользователя
+        $readers = User::whereHas('role', fn ($query) => $query->where('name', Role::READER))
+            ->whereKeyNot($request->user()->id)
+            ->get();
+        Notification::send($readers, new NewArticleNotification($article));
 
         return redirect()
             ->route('articles.index');
