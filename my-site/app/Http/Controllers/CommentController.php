@@ -44,7 +44,7 @@ class CommentController extends Controller
         $comment->save();
 
         // Одобренные комментарии закешированы вместе со страницей статьи
-        Cache::forget(ArticleController::showCacheKey($comment->article_id));
+        Cache::forget(Article::showCacheKey($comment->article_id));
 
         return redirect()
             ->route('comments.moderation')
@@ -79,7 +79,7 @@ class CommentController extends Controller
 
         $comment->update($validated);
 
-        Cache::forget(ArticleController::showCacheKey($comment->article_id));
+        Cache::forget(Article::showCacheKey($comment->article_id));
 
         return redirect()
             ->route('articles.show', $comment->article_id)
@@ -92,7 +92,7 @@ class CommentController extends Controller
 
         $comment->delete();
 
-        Cache::forget(ArticleController::showCacheKey($comment->article_id));
+        Cache::forget(Article::showCacheKey($comment->article_id));
 
         return redirect()
             ->route('articles.show', $comment->article_id)

@@ -29,6 +29,7 @@
 - **Уведомления в БД** — при создании новости всем читателям (кроме автора) сохраняется уведомление `NewArticleNotification` (канал `database`, таблица `notifications`). В шапке — выпадающий список «Уведомления» со счётчиком непрочитанных; клик по названию статьи открывает её и отмечает уведомление прочитанным.
 - **Кеширование** — драйвер `database` (таблица `cache`). Страницы списка новостей кешируются на 10 минут (`Cache::remember`, ключ `articles.index.page.{N}`), страница новости вместе с одобренными комментариями — навсегда (`Cache::rememberForever`, ключ `articles.show.{id}`). Создание новости сбрасывает кеш всех страниц списка (`Cache::forget`), изменение и удаление — весь кеш (`Cache::flush`); одобрение, изменение и удаление комментария сбрасывают кеш его новости.
 - **Статистика по расписанию** — посредник `LogArticleView` (алиас `log.article.view`, висит на роуте `articles.show`) сохраняет url каждого успешного просмотра новости в таблицу `article_views` (модель `ArticleView`). Команда `stats:daily` (`SendDailyStats`) считает просмотры за сегодня (всего и по каждой новости) и комментарии, добавленные сегодня, и отправляет модераторам письмо `DailyStatsMail`. В `routes/console.php` команда поставлена в планировщик с частотой `everyMinute`.
+- **REST API** — новости и аутентификация доступны по `/api/*` в формате JSON (контроллеры в `app/Http/Controllers/API`), вход выдаёт Sanctum-токен. Подробнее — в разделе «REST API».
 - **Роли и права доступа** — роли `moderator` и `reader`, разграничение прав через политику `ArticlePolicy` и шлюзы. Управление новостями и модерация комментариев доступны только модератору; отказ показывает страницу `403` с понятным текстом.
 - **Регистрация и вход** — валидация форм, хеширование пароля, выдача Sanctum-токена при входе.
 - **Выход** — удаление токенов, аннулирование сессии, обновление CSRF-токена.
@@ -39,6 +40,7 @@
 .
 ├── app/
 │   ├── Http/Controllers/
+│   │   ├── API/                     # REST API: AuthController, ArticleController
 │   │   ├── MainController.php       # главная, галерея, о нас, контакты
 │   │   ├── ArticleController.php    # CRUD новостей (с проверкой прав)
 │   │   ├── CommentController.php    # комментарии: добавление, редактирование, удаление, модерация
@@ -75,7 +77,10 @@
 │   ├── mail/new-article.blade.php   # шаблон письма о новой статье
 │   └── pages/                       # главная, галерея, о нас, контакты, новости
 │       └── comments/                # редактирование комментария, страница модерации
-├── routes/web.php
+├── routes/
+│   ├── web.php                      # роуты сайта
+│   ├── api.php                      # REST API (/api/*)
+│   └── console.php                  # команды и планировщик
 ├── docker-compose.yaml
 └── Makefile
 ```
@@ -183,6 +188,41 @@ http://localhost:8080
 - `app/Events/NewArticleEvent.php` — событие с `ShouldBroadcast`; `broadcastOn()` возвращает публичный `Channel('articles')`, `broadcastWith()` — `id` и `title` статьи. Вызывается в `ArticleController@store`.
 - `resources/js/bootstrap.js` — настройка Laravel Echo с драйвером Pusher.
 - `resources/js/components/App.vue` — слушатель `Echo.channel('articles').listen('NewArticleEvent', ...)` и модальное окно, которое показывается только после получения данных. Монтируется в `<div id="app">` в `layouts/app.blade.php`.
+
+## REST API
+
+Роуты — в `routes/api.php`, контроллеры — в `app/Http/Controllers/API` (`AuthController`, `ArticleController`). Логика та же, что в веб-версии (проверка прав, валидация, кеш, уведомления), только вместо `view` и `redirect` возвращается JSON. Кеш у веба и API общий.
+
+Защищённые роуты требуют заголовок `Authorization: Bearer <token>`; токен возвращает `POST /api/login`. Во все запросы добавляйте `Accept: application/json`.
+
+| Метод | URL | Доступ | Ответ |
+|---|---|---|---|
+| POST | `/api/register` | все | `201`, `message` и `user` |
+| POST | `/api/login` | все | `message`, `user`, `token` |
+| GET | `/api/user` | с токеном | текущий пользователь с ролью |
+| POST | `/api/logout` | с токеном | `message`, токены удаляются |
+| GET | `/api/articles?page=N` | все | страница новостей с данными пагинации |
+| GET | `/api/articles/{id}` | все | новость с одобренными комментариями |
+| POST | `/api/articles` | модератор | `201`, созданная новость |
+| PUT | `/api/articles/{id}` | модератор | изменённая новость |
+| DELETE | `/api/articles/{id}` | модератор | `message` |
+
+Ошибки тоже приходят в JSON: `401` — нет токена или он недействителен, `403` — нет прав (текст из политики), `404` — новость не найдена, `422` — ошибки валидации.
+
+Для проверки импортируйте в Postman или Insomnia коллекцию `docs/my-site.postman_collection.json`. Запрос «Login» сам сохраняет токен в переменную `token`, а «Create» — id новости в `articleId`.
+
+Пример через curl:
+
+```bash
+curl -s -X POST http://localhost:8080/api/login \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -d '{"email":"moderator@example.com","password":"moderator"}'
+
+curl -s -X POST http://localhost:8080/api/articles \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer <token>' \
+  -d '{"title":"Новость","description":"Текст"}'
+```
 
 ## Роли и права доступа
 

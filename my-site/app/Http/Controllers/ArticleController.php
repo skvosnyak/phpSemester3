@@ -15,32 +15,18 @@ use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
-    private const PER_PAGE = 6;
-
-    // Время жизни кеша списка новостей, в секундах
-    private const INDEX_CACHE_TTL = 600;
-
-    public static function indexCacheKey(int $page): string
-    {
-        return "articles.index.page.{$page}";
-    }
-
-    public static function showCacheKey(int $articleId): string
-    {
-        return "articles.show.{$articleId}";
-    }
-
     public function index(Request $request)
     {
         Gate::authorize('viewAny', Article::class);
 
         $page = max(1, $request->integer('page', 1));
 
+        // Кеш общий с API, поэтому ссылки пагинации строим от текущего url
         $articles = Cache::remember(
-            self::indexCacheKey($page),
-            self::INDEX_CACHE_TTL,
-            fn () => Article::latest()->paginate(self::PER_PAGE),
-        );
+            Article::indexCacheKey($page),
+            Article::INDEX_CACHE_TTL,
+            fn () => Article::latest()->paginate(Article::PER_PAGE),
+        )->withPath($request->url());
 
         return view('pages.articles.index', compact('articles'));
     }
@@ -63,11 +49,7 @@ class ArticleController extends Controller
 
         $article = Article::create($validated);
 
-        // Новая статья сдвигает все страницы списка — сбрасываем кеш каждой
-        $lastPage = (int) ceil(Article::count() / self::PER_PAGE);
-        for ($page = 1; $page <= $lastPage; $page++) {
-            Cache::forget(self::indexCacheKey($page));
-        }
+        Article::forgetIndexCache();
 
         VeryLongJob::dispatch($article);
         NewArticleEvent::dispatch($article);
@@ -87,8 +69,8 @@ class ArticleController extends Controller
         Gate::authorize('view', $article);
 
         $article = Cache::rememberForever(
-            self::showCacheKey($article->id),
-            fn () => $article->load(['comments' => fn ($query) => $query->where('is_approved', true)->with('user')]),
+            Article::showCacheKey($article->id),
+            fn () => $article->load(['comments' => fn ($query) => $query->where('is_approved', true)->with('user:id,name')]),
         );
 
         return view('pages.articles.show', compact('article'));
