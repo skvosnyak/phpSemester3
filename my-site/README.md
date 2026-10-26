@@ -28,6 +28,7 @@
 - **Пуш-уведомления** — при создании новости всем посетителям, которые сейчас на сайте, показывается всплывающее окно со ссылкой на неё (событие `NewArticleEvent` → публичный канал `articles` в Pusher → Vue-компонент `App.vue` со слушателем Laravel Echo).
 - **Уведомления в БД** — при создании новости всем читателям (кроме автора) сохраняется уведомление `NewArticleNotification` (канал `database`, таблица `notifications`). В шапке — выпадающий список «Уведомления» со счётчиком непрочитанных; клик по названию статьи открывает её и отмечает уведомление прочитанным.
 - **Кеширование** — драйвер `database` (таблица `cache`). Страницы списка новостей кешируются на 10 минут (`Cache::remember`, ключ `articles.index.page.{N}`), страница новости вместе с одобренными комментариями — навсегда (`Cache::rememberForever`, ключ `articles.show.{id}`). Создание новости сбрасывает кеш всех страниц списка (`Cache::forget`), изменение и удаление — весь кеш (`Cache::flush`); одобрение, изменение и удаление комментария сбрасывают кеш его новости.
+- **Статистика по расписанию** — посредник `LogArticleView` (алиас `log.article.view`, висит на роуте `articles.show`) сохраняет url каждого успешного просмотра новости в таблицу `article_views` (модель `ArticleView`). Команда `stats:daily` (`SendDailyStats`) считает просмотры за сегодня (всего и по каждой новости) и комментарии, добавленные сегодня, и отправляет модераторам письмо `DailyStatsMail`. В `routes/console.php` команда поставлена в планировщик с частотой `everyMinute`.
 - **Роли и права доступа** — роли `moderator` и `reader`, разграничение прав через политику `ArticlePolicy` и шлюзы. Управление новостями и модерация комментариев доступны только модератору; отказ показывает страницу `403` с понятным текстом.
 - **Регистрация и вход** — валидация форм, хеширование пароля, выдача Sanctum-токена при входе.
 - **Выход** — удаление токенов, аннулирование сессии, обновление CSRF-токена.
@@ -55,7 +56,7 @@
 │   └── app.php                      # роутинг, обработка AccessDeniedHttpException → 403
 ├── database/
 │   ├── factories/                   # ArticleFactory, CommentFactory, UserFactory
-│   ├── migrations/                  # users, articles, sanctum, roles, comments, is_approved, notifications
+│   ├── migrations/                  # users, articles, sanctum, roles, comments, is_approved, notifications, article_views
 │   └── seeders/
 │       ├── DatabaseSeeder.php       # роли, модератор, читатели, 10 новостей с комментариями
 │       ├── RoleSeeder.php           # роли moderator и reader
@@ -233,6 +234,10 @@ http://localhost:8080
 | `make migration-fresh` | Пересоздать все таблицы (`migrate:fresh`) |
 | `make migration-status` | Показать статус миграций |
 | `make migration-seed` | Заполнить БД сидерами (`db:seed`) |
+| `make queue-work` | Запустить обработчик очереди |
+| `make schedule-run` | Один раз выполнить задачи планировщика, срок которых наступил (`schedule:run`) |
+| `make schedule-work` | Запустить планировщик в цикле: `schedule:run` каждую минуту |
+| `make stats-send` | Отправить статистику модераторам сразу, без планировщика (`stats:daily`) |
 
 Пересоздать таблицы и сразу заполнить данными:
 

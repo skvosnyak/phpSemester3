@@ -3,7 +3,7 @@ APP_SERVICE = app
 .PHONY: service-start service-stop service-restart \
         env-start env-stop env-cleanup \
 		migration-fresh migration-seed migration-up migration-down migration-status \
-		queue-work
+		queue-work schedule-run schedule-work stats-send
 
 service-start:
 	@docker compose up -d
@@ -50,3 +50,12 @@ migration-seed:
 
 queue-work:
 	@docker compose exec $(APP_SERVICE) php artisan queue:work
+
+schedule-run:
+	@docker compose exec $(APP_SERVICE) php artisan schedule:run
+
+schedule-work:
+	@docker compose exec $(APP_SERVICE) php artisan schedule:work
+
+stats-send:
+	@docker compose exec $(APP_SERVICE) php artisan stats:daily
